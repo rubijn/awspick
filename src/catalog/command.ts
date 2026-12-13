@@ -28,7 +28,7 @@ import {
 } from './apply.ts';
 import { addDiscovered } from './discover.ts';
 import { importCatalog } from './import.ts';
-import { CatalogError, CREDENTIAL_KEYS, loadCatalog, saveCatalog } from './schema.ts';
+import { CatalogError, CREDENTIAL_KEYS, loadCatalog, pendingNew, saveCatalog } from './schema.ts';
 
 type Values = Record<string, string | boolean | undefined>;
 
@@ -41,8 +41,9 @@ export const PROFILES_USAGE = `${bold('awsx profiles')} — manage ~/.aws/config
   awsx profiles import [--force] [--offline] [--default-session S]
       build the catalog from ~/.aws/config and ~/.aws/credentials
       (account names come from SSO unless --offline)
-  awsx profiles discover [--session S] [--region R] [--dry-run]
-      add the account/role pairs your SSO session reaches, marked "new"
+  awsx profiles discover [--session S] [--region R] [--accept] [--dry-run]
+      add the account/role pairs your SSO session reaches, marked "new";
+      --accept takes the proposed names, for those a previous run marked too
   awsx profiles apply [--dry-run] [--yes] [--adopt | --force]
       regenerate ~/.aws/config from the catalog; ~/.aws/credentials is never written
 
@@ -180,18 +181,25 @@ async function discoverCmd(values: Values): Promise<number> {
     roles: await ssoListAccountRoles(token, ssoRegion, a.accountId),
   }));
   const region = typeof values.region === 'string' && values.region !== '' ? values.region : undefined;
-  const { catalog: next, added } = addDiscovered(catalog, name, reachable, region);
+  const accept = values.accept === true;
+  const { catalog: next, added, accepted } = addDiscovered(catalog, name, reachable, region, accept);
 
   const pairs = reachable.reduce((n, a) => n + a.roles.length, 0);
   say(`${bold(name)}: ${accounts.length} accounts, ${pairs} account/role pairs reachable, ${added.length} not in the catalog`);
   for (const p of added) say(`  ${green('+')} ${bold(p.name)} ${dim(`${p.account_name || '…' + (p.account_id ?? '').slice(-4)} / ${p.role}`)}`);
-  if (added.length === 0) return 0;
+  if (accepted.length > 0) say(`  ${green('✓')} no longer "new": ${accepted.join(', ')}`);
+  if (added.length === 0 && accepted.length === 0) {
+    const pending = pendingNew(catalog);
+    if (pending.length > 0) say(dim(`${pending.length} still marked "new": --accept takes their names as they are`));
+    return 0;
+  }
   if (values['dry-run']) {
     say(dim('dry run: catalog unchanged'));
     return 0;
   }
   saveCatalog(path, next);
-  say(`${green('✓')} added to ${bold(path)}, marked "new": rename them if you like, remove "new", then \`awsx profiles apply\``);
+  if (accept) say(`${green('✓')} ${bold(path)} updated, names accepted: next is \`awsx profiles apply\``);
+  else say(`${green('✓')} added to ${bold(path)}, marked "new": rename them if you like, remove "new" (or run again with --accept), then \`awsx profiles apply\``);
   return 0;
 }
 
@@ -223,7 +231,7 @@ async function applyCmd(values: Values): Promise<number> {
 
   if (plan.pendingNew.length > 0) {
     say(red(`profiles still marked "new": ${plan.pendingNew.join(', ')}`));
-    say('choose their names in the catalog and remove "new", then apply again');
+    say('choose their names in the catalog and remove "new" (or `awsx profiles discover --accept` to keep them), then apply again');
     return 1;
   }
 

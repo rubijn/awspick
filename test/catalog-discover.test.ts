@@ -55,6 +55,21 @@ test('addDiscovered on a non-default session records the session, and avoids for
   assert.deepEqual(added.map((p) => [p.name, p.session]), [['x-admin-2', 'other']]);
 });
 
+test('addDiscovered with accept marks nothing and unmarks this session only', () => {
+  const reach = [{ accountId: '111111111111', accountName: 'acme-prod', roles: ['AdministratorAccess', 'ReadOnlyAccess'] }];
+  const first = addDiscovered(base(), 'corp', reach).catalog;
+  const elsewhere = addDiscovered(first, 'other', [{ accountId: '999999999999', accountName: 'far', roles: ['Ops'] }]).catalog;
+  assert.deepEqual(elsewhere.profiles.filter((p) => p.new).map((p) => p.name), ['acme-prod-read', 'far-ops']);
+
+  const { catalog, added, accepted } = addDiscovered(
+    elsewhere, 'corp', [...reach, { accountId: '555555555555', accountName: 'late', roles: ['Ops'] }], undefined, true,
+  );
+  assert.deepEqual(added.map((p) => [p.name, 'new' in p]), [['late-ops', false]]);
+  assert.deepEqual(accepted, ['acme-prod-read']);
+  assert.deepEqual(catalog.profiles.filter((p) => 'new' in p).map((p) => p.name), ['far-ops']);
+  assert.deepEqual(addDiscovered(elsewhere, 'corp', reach).accepted, []);
+});
+
 test('readAccessToken: the latest valid token for this start URL only', () => {
   const dir = mkdtempSync(join(tmpdir(), 'awsx-cache-'));
   const now = new Date('2026-11-18T12:00:00Z');
@@ -167,6 +182,33 @@ test('e2e: discover adds the missing pairs; the token never reaches argv and its
   const apply = await s.run('apply', '--dry-run');
   assert.equal(apply.code, 1);
   assert.match(apply.stderr, /still marked "new"/);
+});
+
+test('e2e: discover --accept keeps the proposed names, on a rerun too, and apply goes through', async () => {
+  const aws = fakeAws();
+  const s = sandbox({ AWSX_AWS_BIN: aws.bin });
+  assert.equal((await s.run('import', '--offline')).code, 0);
+  withToken(s.home);
+  assert.equal((await s.run('discover')).code, 0);
+  assert.match(read(s.catalog), /"new": true/);
+
+  const idle = await s.run('discover');
+  assert.match(idle.stderr, /2 still marked "new": --accept/);
+
+  const dry = await s.run('discover', '--accept', '--dry-run');
+  assert.equal(dry.code, 0, dry.stderr);
+  assert.match(dry.stderr, /no longer "new": .*acme-prod-read/);
+  assert.match(read(s.catalog), /"new": true/);
+
+  const run = await s.run('discover', '--accept');
+  assert.equal(run.code, 0, run.stderr);
+  assert.match(run.stderr, /0 not in the catalog/);
+  assert.match(run.stderr, /names accepted/);
+  assert.doesNotMatch(read(s.catalog), /"new"/);
+  assert.ok(JSON.parse(read(s.catalog)).profiles.some((p: { name: string }) => p.name === 'acme-new-admin'));
+
+  const apply = await s.run('apply', '--dry-run');
+  assert.equal(apply.code, 0, apply.stderr);
 });
 
 test('e2e: discover without a valid token says how to log in, and calls nothing', async () => {

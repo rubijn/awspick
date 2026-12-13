@@ -206,6 +206,7 @@ function splitArgs(argv: string[]): { values: Values; positionals: string[]; exe
       // awsx profiles
       'dry-run': { type: 'boolean' },
       adopt: { type: 'boolean' },
+      accept: { type: 'boolean' },
       force: { type: 'boolean' },
       'default-session': { type: 'string' },
       offline: { type: 'boolean' },

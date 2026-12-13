@@ -2,6 +2,8 @@
  * `awsx profiles discover` (ADR-0002): add the account/role pairs an SSO session
  * can reach and the catalog lacks, marked `"new": true` with a proposed name. A
  * human chooses the final names; `apply` refuses while any entry is still new.
+ * With `accept` the proposed names are taken as they are: nothing is marked new,
+ * and the entries of this session an earlier run left marked lose the mark too.
  */
 
 import { roleShort, slug } from './import.ts';
@@ -14,7 +16,8 @@ export function addDiscovered(
   session: string,
   reachable: readonly Reachable[],
   region?: string,
-): { catalog: Catalog; added: CatalogProfile[] } {
+  accept = false,
+): { catalog: Catalog; added: CatalogProfile[]; accepted: string[] } {
   const defaultSession = catalog.defaults.sso_session;
   const have = new Set(
     catalog.profiles
@@ -38,9 +41,19 @@ export function addDiscovered(
       entry.role = role;
       if (region) entry.region = region;
       if (session !== defaultSession) entry.session = session;
-      entry.new = true;
+      if (!accept) entry.new = true;
       added.push(entry);
     }
   }
-  return { catalog: { ...catalog, profiles: [...catalog.profiles, ...added] }, added };
+
+  const accepted: string[] = [];
+  const existing = !accept
+    ? catalog.profiles
+    : catalog.profiles.map((p) => {
+        if (p.new !== true || (p.session ?? defaultSession) !== session) return p;
+        accepted.push(p.name);
+        const { new: _mark, ...rest } = p;
+        return rest;
+      });
+  return { catalog: { ...catalog, profiles: [...existing, ...added] }, added, accepted };
 }

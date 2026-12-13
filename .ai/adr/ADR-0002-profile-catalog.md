@@ -68,7 +68,7 @@ been showing the wrong default region for any profile defined in both files.
 
    ```
    awsx profiles import   [--force] [--offline] [--default-session S]
-   awsx profiles discover [--session S] [--region R] [--dry-run]
+   awsx profiles discover [--session S] [--region R] [--accept] [--dry-run]
    awsx profiles apply    [--dry-run] [--yes] [--adopt | --force]
    ```
 
@@ -134,7 +134,7 @@ Validation (`load()` fails with every error listed, not the first):
 - `account_id` is 12 digits; `role` non-empty; the resolved session exists in `sso_sessions`.
 - Every `source_profile` names a profile in the catalog or a static profile in `credentials`.
 - **No credential material anywhere**: `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token` are rejected in `extra`. Static keys stay in `credentials`, and the catalog never learns their values — `import` checks for those key names and skips the section without reading further.
-- Entries with `"new": true` block `apply` (listed by name). `discover` proposes names; a human chooses them. That review step is the whole point of the catalog.
+- Entries with `"new": true` block `apply` (listed by name). `discover` proposes names; a human chooses them. That review step is the whole point of the catalog. `discover --accept` is the explicit way to skip it: the proposed names are kept, new entries are not marked, and entries of that session marked by an earlier run are unmarked.
 
 ### Rendering
 

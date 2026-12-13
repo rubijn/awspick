@@ -136,7 +136,9 @@ awsx profiles apply             # write ~/.aws/config (asks first)
   pointed out.
 - **discover** adds the account/role pairs your SSO session reaches and the
   catalog lacks, marked `"new": true` with a proposed name. Rename them, remove
-  `"new"`, then apply.
+  `"new"`, then apply. `discover --accept` takes the proposed names as they are:
+  it marks nothing, and clears the mark a previous run left on that session's
+  profiles.
 - **credentials is never written.** Static keys stay there and never enter the
   catalog. A profile defined there again wins over `~/.aws/config` (as in the AWS
   CLI): `apply` and `doctor` list those sections for you to remove.
