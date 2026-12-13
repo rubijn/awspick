@@ -1,10 +1,10 @@
-# ADR-0002: Manage `~/.aws/config` from a JSON profile catalog (`awsx profiles`)
+# ADR 0002 — Manage `~/.aws/config` from a JSON profile catalog (`awsx profiles`)
 
-**Status:** Proposed
-**Date:** 2026-11-18
-**Deciders:** Julien Bennamias — sole approver for internal tooling
-**Amends:** [ADR-0001](ADR-0001-aws-profile-region-switcher.md) — requirement 2, the "read-only" constraint, and the config/credentials precedence rule
-**Supersedes:** the standalone Python script `~/.local/bin/aws-profiles`
+- **Status:** Proposed
+- **Date:** 2026-11-18
+- **Deciders:** Julien Bennamias — sole approver for internal tooling
+- **Amends:** [ADR-0001](0001-aws-profile-region-switcher.md) — requirement 2, the "read-only" constraint, and the config/credentials precedence rule
+- **Supersedes:** the standalone Python script `~/.local/bin/aws-profiles`
 
 ## Context
 

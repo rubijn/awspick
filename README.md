@@ -179,5 +179,5 @@ test compares the parser against `aws configure list-profiles` on fixture files
 and skips itself if the AWS CLI is absent.
 
 Design rationale, including the options that were rejected, is in the repository at
-`.ai/adr/ADR-0001-aws-profile-region-switcher.md` and, for the profile catalog,
-`.ai/adr/ADR-0002-profile-catalog.md` (not shipped in the npm tarball).
+`docs/adr/0001-aws-profile-region-switcher.md` and, for the profile catalog,
+`docs/adr/0002-profile-catalog.md` (not shipped in the npm tarball).

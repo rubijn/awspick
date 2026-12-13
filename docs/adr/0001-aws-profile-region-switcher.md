@@ -1,9 +1,9 @@
-# ADR-0001: Interactive CLI for selecting AWS_PROFILE and AWS_REGION
+# ADR 0001 — Interactive CLI for selecting AWS_PROFILE and AWS_REGION
 
-**Status:** Accepted — implemented 2026-08-14, see [Implementation notes](#implementation-notes)
-**Date:** 2026-08-14
-**Deciders:** Julien Bennamias — sole approver for internal tooling
-**Supersedes:** nothing
+- **Status:** Accepted — implemented 2026-08-14, see [Implementation notes](#implementation-notes)
+- **Date:** 2026-08-14
+- **Deciders:** Julien Bennamias — sole approver for internal tooling
+- **Supersedes:** nothing
 
 ## Context
 
@@ -245,7 +245,7 @@ The quirks that must be handled, all present in this machine's files:
 - `[sso-session NAME]` blocks holding `sso_start_url` / `sso_region` / `sso_registration_scopes`, referenced by profiles via `sso_session`.
 - Indented continuation sub-keys (nested maps) must not be read as top-level keys.
 - Role chains: `role_arn` + `source_profile` (37 profiles here) — the effective account is in the ARN, not in `sso_account_id`.
-- Precedence: when a profile is in both files, `credentials` wins for **every** key, `region` included. *(Amended 2026-11-18 by [ADR-0002](ADR-0002-profile-catalog.md): this line used to say that `config` supplies `region`, which is wrong — botocore merges the credentials profile over the config profile, and `aws configure get region` returns the credentials value. Now pinned by a differential test.)*
+- Precedence: when a profile is in both files, `credentials` wins for **every** key, `region` included. *(Amended 2026-11-18 by [ADR-0002](0002-profile-catalog.md): this line used to say that `config` supplies `region`, which is wrong — botocore merges the credentials profile over the config profile, and `aws configure get region` returns the credentials value. Now pinned by a differential test.)*
 - Inline comments: `region = eu-west-1  # note` is read as `eu-west-1`. The CLI keeps the comment as part of the value; this is a deliberate deviation, accepted in the differential test.
 - Both files are `0600`; never log their values, never write them back.
 
@@ -423,22 +423,22 @@ already parsed) and are included.
 - If the team adopts it, move name resolution off heuristics: publish a shared `~/.config/awsx/config.json` (or a repo-committed one) mapping accounts to environment/criticality labels.
 - Whether to cache `sts get-caller-identity` results per profile (240 ms each) so `status` and the picker can show verified account IDs without a stall.
 
-## Action Items
+## Tasks
 
-1. [x] Confirm the package name/scope and the `bin` name — **`awspick` on npm, `awsx` as the `bin`**; bare `awsx` is taken on npm (v1.4.2) but free on this machine's PATH.
-2. [x] Scaffold: npm + TypeScript strict, ESM, `tsup` bundle, `node:test`, `publint`.
-3. [x] Implement `parseIni()` + `resolveProfiles()` over redacted fixtures, including SSO sessions and `role_arn` chains.
-4. [x] Implement the shell-emit contract (`--emit-shell`, wrapper-presence marker, exit codes) and `init zsh|bash|fish|pwsh` generators.
-5. [x] Implement `~/.config/awsx/config.json`: schema + `version`, atomic write, unknown-key preservation, corrupt-file tolerance, `0600`, `$XDG_CONFIG_HOME` support.
-6. [x] Implement the picker (`@inquirer/search`, columns, fuzzy scoring over name/account/role, prod marking) with the last-selected profile as the default highlight, recents ordering on empty query, and stale-`lastProfile` pruning; plus the region picker seeded from `settings.regions`.
-7. [x] Implement `status` (with `sts get-caller-identity`), `list --json`, `exec --`, `-` (toggle), and direct-match `awsx <query>`.
-8. [x] Read `~/.aws/sso/cache/*.json` (match on `startUrl`) to show token validity per profile, and wire the expired-token path to `aws sso login --sso-session <name>`.
-9. [x] Implement `awsx export` as a thin pass-through to `aws configure export-credentials`, with no credential values logged or persisted.
-10. [x] Implement `awsx doctor`: AWS CLI presence and version, shell-wrapper presence, config path, and parser-vs-`aws configure list-profiles` diff.
-11. [x] Add the differential test (`resolveProfiles()` vs `aws configure list-profiles`) — self-skips when the AWS CLI is absent.
-12. [ ] Wire `npm run check` into CI and add `npm publish --provenance`.
-13. [ ] Dogfood for a week on this machine, then publish and share the one-line install internally.
-14. [ ] Decide the internal `aws-login` helper overlap (see "To revisit").
+- [x] 1. Confirm the package name/scope and the `bin` name — **`awspick` on npm, `awsx` as the `bin`**; bare `awsx` is taken on npm (v1.4.2) but free on this machine's PATH.
+- [x] 2. Scaffold: npm + TypeScript strict, ESM, `tsup` bundle, `node:test`, `publint`.
+- [x] 3. Implement `parseIni()` + `resolveProfiles()` over redacted fixtures, including SSO sessions and `role_arn` chains.
+- [x] 4. Implement the shell-emit contract (`--emit-shell`, wrapper-presence marker, exit codes) and `init zsh|bash|fish|pwsh` generators.
+- [x] 5. Implement `~/.config/awsx/config.json`: schema + `version`, atomic write, unknown-key preservation, corrupt-file tolerance, `0600`, `$XDG_CONFIG_HOME` support.
+- [x] 6. Implement the picker (`@inquirer/search`, columns, fuzzy scoring over name/account/role, prod marking) with the last-selected profile as the default highlight, recents ordering on empty query, and stale-`lastProfile` pruning; plus the region picker seeded from `settings.regions`.
+- [x] 7. Implement `status` (with `sts get-caller-identity`), `list --json`, `exec --`, `-` (toggle), and direct-match `awsx <query>`.
+- [x] 8. Read `~/.aws/sso/cache/*.json` (match on `startUrl`) to show token validity per profile, and wire the expired-token path to `aws sso login --sso-session <name>`.
+- [x] 9. Implement `awsx export` as a thin pass-through to `aws configure export-credentials`, with no credential values logged or persisted.
+- [x] 10. Implement `awsx doctor`: AWS CLI presence and version, shell-wrapper presence, config path, and parser-vs-`aws configure list-profiles` diff.
+- [x] 11. Add the differential test (`resolveProfiles()` vs `aws configure list-profiles`) — self-skips when the AWS CLI is absent.
+- [ ] 12. Wire `npm run check` into CI and add `npm publish --provenance`.
+- [ ] 13. Dogfood for a week on this machine, then publish and share the one-line install internally.
+- [ ] 14. Decide the internal `aws-login` helper overlap (see "To revisit").
 
 ## Implementation notes
 
