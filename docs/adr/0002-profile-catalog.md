@@ -1,6 +1,6 @@
 # ADR 0002 — Manage `~/.aws/config` from a JSON profile catalog (`awsx profiles`)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-27) — implemented, released in 0.2.0 and 0.3.0; the former script is retired
 - **Date:** 2026-11-18
 - **Deciders:** Julien Bennamias — sole approver for internal tooling
 - **Amends:** [ADR-0001](0001-aws-profile-region-switcher.md) — requirement 2, the "read-only" constraint, and the config/credentials precedence rule

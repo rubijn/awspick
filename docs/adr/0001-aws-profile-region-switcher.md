@@ -1,6 +1,6 @@
 # ADR 0001 — Interactive CLI for selecting AWS_PROFILE and AWS_REGION
 
-- **Status:** Accepted — implemented 2026-08-14, see [Implementation notes](#implementation-notes)
+- **Status:** Accepted — implemented 2026-08-14, closed 2026-12-27, see [Implementation notes](#implementation-notes)
 - **Date:** 2026-08-14
 - **Deciders:** Julien Bennamias — sole approver for internal tooling
 - **Supersedes:** nothing
@@ -419,7 +419,7 @@ already parsed) and are included.
 
 **To revisit**
 - If startup latency is still felt after bundling, ship a Node SEA / Bun-compiled binary and a Homebrew tap. (A Homebrew formula could also declare `awscli` as a dependency, which npm cannot.)
-- **Overlap with the existing existing internal `aws-login` helper** now that `awsx login` exists: decide whether that skill shells into `awsx`, whether `awsx` replaces it, or whether they stay parallel. Duplicated login logic is the likeliest source of confusion in this design.
+- **Overlap with the existing internal `aws-login` helper** now that `awsx login` exists: decide whether that skill shells into `awsx`, whether `awsx` replaces it, or whether they stay parallel. Duplicated login logic is the likeliest source of confusion in this design. **Decided 2026-12-27: they stay parallel.**
 - If the team adopts it, move name resolution off heuristics: publish a shared `~/.config/awsx/config.json` (or a repo-committed one) mapping accounts to environment/criticality labels.
 - Whether to cache `sts get-caller-identity` results per profile (240 ms each) so `status` and the picker can show verified account IDs without a stall.
 
@@ -436,9 +436,9 @@ already parsed) and are included.
 - [x] 9. Implement `awsx export` as a thin pass-through to `aws configure export-credentials`, with no credential values logged or persisted.
 - [x] 10. Implement `awsx doctor`: AWS CLI presence and version, shell-wrapper presence, config path, and parser-vs-`aws configure list-profiles` diff.
 - [x] 11. Add the differential test (`resolveProfiles()` vs `aws configure list-profiles`) — self-skips when the AWS CLI is absent.
-- [ ] 12. Wire `npm run check` into CI and add `npm publish --provenance`.
-- [ ] 13. Dogfood for a week on this machine, then publish and share the one-line install internally.
-- [ ] 14. Decide the internal `aws-login` helper overlap (see "To revisit").
+- [x] 12. Wire `npm run check` into CI: `.github/workflows/check.yml`, on every pull request and on `main` (2026-12-27). `npm publish --provenance` is not done: it needs a publish job, and releases are still published by hand. Left to the maintainer's list.
+- [x] 13. Dogfood for a week on this machine, then publish: in daily use, 0.3.0 on npm (2026-12-13). Sharing the install is left to the maintainer's list.
+- [x] 14. Decide the internal `aws-login` helper overlap: they stay parallel (2026-12-27).
 
 ## Implementation notes
 
