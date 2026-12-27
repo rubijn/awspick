@@ -27,8 +27,8 @@ wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| Interactive picker for `AWS_PROFILE` / `AWS_REGION`, shell wrapper, `status`, `exec`, `export`, `doctor` | 0001 | Partly (11/14): the tool is built and published. Not done: CI running `npm run check` with `npm publish --provenance`, sharing the install internally, the overlap with the internal `aws-login` helper. |
-| `~/.aws/config` generated from a JSON profile catalog (`awsx profiles`) | 0002 | No (proposed): the ADR is not accepted. Work present: `src/catalog/`, `awsx profiles import / discover / apply`, the `doctor` checks, released in 0.2.0 and 0.3.0. |
+| Interactive picker for `AWS_PROFILE` / `AWS_REGION`, shell wrapper, `status`, `exec`, `export`, `doctor` | 0001 | Yes: built, published, checked by CI (`.github/workflows/check.yml`). Not done, outside the ADR: `npm publish --provenance`. |
+| `~/.aws/config` generated from a JSON profile catalog (`awsx profiles`) | 0002 | Yes (accepted 2026-12-27): `src/catalog/`, `awsx profiles import / discover / apply`, the `doctor` checks, released in 0.2.0 and 0.3.0. |
 
 ## Commands
 

@@ -32,6 +32,8 @@ async function awsx(args: string[], env: Record<string, string> = {}): Promise<R
     AWS_SHARED_CREDENTIALS_FILE: join(fixtures, 'credentials'),
     AWSX_CONFIG_FILE: configFile,
     NO_COLOR: '1',
+    // The install hint follows $SHELL: fix it, so the result does not depend on the machine.
+    SHELL: '/bin/zsh',
     ...env,
   });
 
