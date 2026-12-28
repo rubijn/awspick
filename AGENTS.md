@@ -27,7 +27,7 @@ wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| Interactive picker for `AWS_PROFILE` / `AWS_REGION`, shell wrapper, `status`, `exec`, `export`, `doctor` | 0001 | Yes: built, published, checked by CI (`.github/workflows/check.yml`). Not done, outside the ADR: `npm publish --provenance`. |
+| Interactive picker for `AWS_PROFILE` / `AWS_REGION`, shell wrapper, `status`, `exec`, `export`, `doctor` | 0001 | Yes: built, published, checked by CI (`.github/workflows/check.yml`), published with provenance on a version tag (`.github/workflows/publish.yml`, first used by the release after 0.3.0). |
 | `~/.aws/config` generated from a JSON profile catalog (`awsx profiles`) | 0002 | Yes (accepted 2026-12-27): `src/catalog/`, `awsx profiles import / discover / apply`, the `doctor` checks, released in 0.2.0 and 0.3.0. |
 
 ## Commands
@@ -59,6 +59,21 @@ different code path than the same suite run in a terminal. Any assertion on
 rendered output must go through the `visible()` ANSI-stripping helper in
 `test/render.test.ts` — asserting on raw output makes a test that passes in CI and
 fails on a developer's terminal (or the reverse).
+
+### Releasing
+
+Bump the version in a `chore: release X.Y.Z` pull request
+(`npm version X.Y.Z --no-git-tag-version`). Once it is merged, the maintainer tags the
+merge commit on `main`:
+
+```bash
+git tag vX.Y.Z && git push origin vX.Y.Z
+```
+
+`.github/workflows/publish.yml` then checks that the tag matches `package.json`, runs
+`npm run check` and publishes with provenance. There is no npm token: the trusted
+publisher of `awspick` on npmjs.com names this repository and `publish.yml`, so renaming
+that file breaks publishing until npmjs.com is updated too.
 
 ### Running against fixtures instead of your real account
 

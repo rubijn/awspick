@@ -436,7 +436,7 @@ already parsed) and are included.
 - [x] 9. Implement `awsx export` as a thin pass-through to `aws configure export-credentials`, with no credential values logged or persisted.
 - [x] 10. Implement `awsx doctor`: AWS CLI presence and version, shell-wrapper presence, config path, and parser-vs-`aws configure list-profiles` diff.
 - [x] 11. Add the differential test (`resolveProfiles()` vs `aws configure list-profiles`) — self-skips when the AWS CLI is absent.
-- [x] 12. Wire `npm run check` into CI: `.github/workflows/check.yml`, on every pull request and on `main` (2026-12-27). `npm publish --provenance` is not done: it needs a publish job, and releases are still published by hand. Left to the maintainer's list.
+- [x] 12. Wire `npm run check` into CI: `.github/workflows/check.yml`, on every pull request and on `main` (2026-12-27). `npm publish --provenance` runs from `.github/workflows/publish.yml` on a `vX.Y.Z` tag, through npm trusted publishing (2026-12-28); 0.3.0 and earlier were published by hand.
 - [x] 13. Dogfood for a week on this machine, then publish: in daily use, 0.3.0 on npm (2026-12-13). Sharing the install is left to the maintainer's list.
 - [x] 14. Decide the internal `aws-login` helper overlap: they stay parallel (2026-12-27).
 
